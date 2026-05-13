@@ -1,74 +1,82 @@
-# 🚗 What Drives the Price of a Used Car?
+# What Drives the Price of a Used Car?
 
-## Summary of Findings
+Analysis of 426K used car listings using the CRISP-DM framework. Builds and compares Linear Regression, Ridge, and Lasso models to identify the key drivers of used car prices and deliver actionable inventory recommendations for a used car dealership.
 
-This project applies the **CRISP-DM** framework to analyse 426,000 used car listings and identify the key factors that drive resale price. Three regression models (Linear Regression, Ridge, Lasso) were trained, cross-validated, and compared.
+## 📓 Notebook
 
-### Key Drivers of Used Car Price
-
-| Factor | Effect on Price |
-|--------|----------------|
-| **Odometer (mileage)** | Strongest negative predictor — higher mileage = lower price |
-| **Vehicle age** | Newer cars command a significant premium |
-| **Condition** | 'Like new' / 'Excellent' attract strong premiums over 'Good' or 'Fair' |
-| **Title status** | Clean title is one of the strongest positive predictors |
-| **Drive type** | 4WD / AWD vehicles sell at a premium |
-| **Fuel type** | Diesel trucks command higher prices |
-
-### Model Performance
-
-| Model | CV RMSE (log scale) | Test RMSE (log scale) |
-|-------|--------------------|-----------------------|
-| Linear Regression | — | — |
-| Ridge Regression (tuned) | — | — |
-| Lasso Regression (tuned) | — | — |
-
-> *Fill in RMSE values after running the notebook.*
-
-**Recommended model:** Ridge Regression — best balance of accuracy and interpretability.  
-**Evaluation metric:** RMSE on log-transformed price (penalises large pricing errors).
+[11.1_car_price_model.ipynb](11.1_car_price_model.ipynb)
 
 ---
 
-## Recommendations for the Dealership
+## Summary of Findings
 
-1. **Prioritise low-mileage stock** — the single biggest driver of higher resale value.
-2. **Focus on clean-title vehicles** — rebuilt/salvage titles significantly discount value and slow sales.
-3. **Invest in condition upgrades** — moving from 'Good' → 'Excellent' yields measurable price increases.
-4. **Stock 4WD/AWD models** — trucks and SUVs with 4WD command a price premium.
-5. **Sweet spot: 3–8 year old vehicles** — best balance of margin, demand, and depreciation curve.
-6. **Consider diesel trucks** — a consistently higher-priced segment worth expanding into.
+All three models converged on the same key features, giving high confidence that these signals are genuine. **Manufacturer brand dominates** the top coefficients, followed by title status, condition, fuel type, and cylinder count. Age and odometer contribute meaningfully but are distributed across a scaled range.
+
+### What to Avoid — consistently destroys value
+
+| Feature | Finding |
+|---------|---------|
+| `title_status: parts only` | Strongest negative across all 3 models — buyers can't finance these |
+| `condition: salvage` | Nearly as damaging as parts-only title |
+| `condition: fair` | Meaningful price penalty vs good/excellent |
+| Mercury, Saturn, Fiat, Morgan | Structural brand discount that reconditioning won't fix |
+
+### What to Seek Out — consistently adds value
+
+| Feature | Finding |
+|---------|---------|
+| Ferrari, Porsche, Tesla | Strong positive — premium brands command premium prices |
+| Diesel fuel | Consistent positive across all 3 models |
+| 10–12 cylinders | Performance/luxury signal — consistently priced higher |
+| Datsun | Collector/classic market premium |
+
+---
+
+## Recommendations
+
+1. **Title status is non-negotiable** — avoid `parts only` entirely
+2. **Condition grading pays off** — reconditioning from `fair` to `good/excellent` has measurable ROI
+3. **Stock diesel** — a consistent price premium across all models
+4. **Be selective on manufacturer** — Mercury, Saturn, and Fiat carry brand-level discounts regardless of condition
+
+---
+
+## Approach
+
+- **Framework:** CRISP-DM (Business Understanding → Data Understanding → Data Preparation → Modeling → Evaluation → Deployment)
+- **Dataset:** 426,880 used car listings from Kaggle (Craigslist)
+- **Target:** `price` (log-transformed via `TransformedTargetRegressor`)
+- **Features:** `car_age`, `odometer`, `condition`, `fuel`, `transmission`, `drive`, `type`, `title_status`, `manufacturer`, `cylinders`, `paint_color`
+- **Models:** Linear Regression (baseline), Ridge (GridSearchCV), Lasso (GridSearchCV)
+- **Validation:** 5-fold cross-validation + held-out test set
+- **Metric:** RMSE — chosen because it penalises large pricing errors, which are especially costly in a dealership context
+- **Best model:** Linear Regression — marginally best test RMSE, simplest to interpret
 
 ---
 
 ## Repository Structure
 
 ```
-.
-├── prompt_II_completed.ipynb   # Main analysis notebook
-├── vehicles.csv                # Dataset (download from Kaggle — see below)
-├── images/
-│   ├── kurt.jpeg
-│   └── crisp.png
-└── README.md
+11.1_car_price_analysis/
+├── 11.1_car_price_model.ipynb
+├── README.md
+├── data/
+│   └── vehicles.csv
+└── images/
+    ├── crisp.png
+    └── kurt.jpeg
 ```
 
 ## Data
 
-Download `vehicles.csv` from Kaggle:  
-[https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data](https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data)
+`vehicles.csv` is included in the `data/` folder of this repository.
 
-Place it in the root directory before running the notebook.
+## Libraries
 
-## How to Run
-
-```bash
-pip install numpy pandas matplotlib seaborn scikit-learn
-jupyter notebook prompt_II_completed.ipynb
+```python
+numpy, pandas, matplotlib, seaborn
+scikit-learn (Pipeline, ColumnTransformer, TransformedTargetRegressor,
+              StandardScaler, OneHotEncoder, SimpleImputer,
+              LinearRegression, Ridge, Lasso,
+              train_test_split, cross_val_score, GridSearchCV)
 ```
-
-## Libraries Used
-
-- `numpy`, `pandas` — data manipulation
-- `matplotlib`, `seaborn` — visualisation
-- `scikit-learn` — preprocessing, modelling, model selection, evaluation
